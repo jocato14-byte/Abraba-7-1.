@@ -69,78 +69,74 @@ with st.sidebar.expander("📖 MANUAL: Firma Inversa", expanded=False):
 if "db" not in st.session_state:
     st.session_state.db = carregar_db()
 
-st.title("⚙️ Engrenagem Viva v2.2 — Firma Inversa Total")
-
-tab1, tab2 = st.tabs(["🚀 Operação & Forma Inversa", "🦁 Teste Físico (PIR Views)"])
+st.title("⚙️ ABRABA v2.2 — Cadastro, Liberação e PIR Integrado")
 
 # =========================================================
-# TAB 1: Operação & Forma Inversa
+# CADASTRO E LIBERAÇÃO
 # =========================================================
-with tab1:
-    st.subheader("👤 Cadastro e Liberação")
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        nome = st.text_input("Nome e Sobrenome")
-        nascimento = st.text_input("Data de Nascimento")
-        id_sistema = st.text_input("ID SYSTEMA ABRABA")
-        pagamento = st.number_input("💰 VALOR DE pagamento", min_value=0.0)
-    with c2:
-        cpf = st.text_input("CPF")
-        nif = st.text_input("NIF")
-        passaporte = st.text_input("Passaporte")
-        nacionalidade = st.text_input("Nacionalidade")
-    with c3:
-        cep = st.text_input("CEP")
-        cidade = st.text_input("Cidade")
-        estado = st.text_input("Estado")
-        pais = st.text_input("País")
+st.subheader("👤 Cadastro e Liberação de Firma")
+c1, c2, c3 = st.columns(3)
+with c1:
+    nome = st.text_input("Nome e Sobrenome")
+    nascimento = st.text_input("Data de Nascimento")
+    id_sistema = st.text_input("ID SYSTEMA ABRABA")
+    pagamento = st.number_input("💰 Valor de Pagamento", min_value=0.0)
+with c2:
+    cpf = st.text_input("CPF")
+    nif = st.text_input("NIF")
+    passaporte = st.text_input("Passaporte")
+    nacionalidade = st.text_input("Nacionalidade")
+with c3:
+    cep = st.text_input("CEP")
+    cidade = st.text_input("Cidade")
+    estado = st.text_input("Estado")
+    pais = st.text_input("País")
 
-    dados_atuais = {
-        "nome": nome, "nascimento": nascimento, "id_sistema": id_sistema,
-        "cpf": cpf, "nif": nif, "passaporte": passaporte, "cep": cep,
-        "cidade": cidade, "estado": estado, "pais": pais, "nacionalidade": nacionalidade,
-        "pagamento": pagamento, "naturalidade": "", "endereco": ""
-    }
+dados_atuais = {
+    "nome": nome, "nascimento": nascimento, "id_sistema": id_sistema,
+    "cpf": cpf, "nif": nif, "passaporte": passaporte, "cep": cep,
+    "cidade": cidade, "estado": estado, "pais": pais, "nacionalidade": nacionalidade,
+    "pagamento": pagamento, "naturalidade": "", "endereco": ""
+}
 
-    if st.button("⚡ Executar Firma Inversa"):
-        if not nome or not nascimento:
-            st.warning("⚠️ Nome e Nascimento são essenciais para a Firma.")
-        else:
-            identificado, motivo = identificar_firma(dados_atuais, st.session_state.db["operacoes"])
-            dados_atuais["data"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+if st.button("⚡ Executar Firma Inversa"):
+    if not nome or not nascimento:
+        st.warning("⚠️ Nome e Nascimento são essenciais para a Firma.")
+    else:
+        identificado, motivo = identificar_firma(dados_atuais, st.session_state.db["operacoes"])
+        dados_atuais["data"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 
-            if identificado:
-                if pagamento == 0:
-                    st.error(f"🚫 BLOQUEIO: Firma {motivo} já agraciada com benefício gratuito.")
-                else:
-                    st.session_state.db["operacoes"].append(dados_atuais)
-                    salvar_db(st.session_state.db)
-                    st.success(f"✅ LIBERADO: Firma {motivo} confirmada via pagamento recorrente.")
+        if identificado:
+            if pagamento == 0:
+                st.error(f"🚫 BLOQUEIO: Firma {motivo} já agraciada com benefício gratuito.")
             else:
-                status = "LIBERADO" if pagamento > 0 else "LIBERADO_FREE"
                 st.session_state.db["operacoes"].append(dados_atuais)
                 salvar_db(st.session_state.db)
-                st.success(f"✅ SUCESSO: {status}. Identidade registrada.")
+                st.success(f"✅ LIBERADO: Firma {motivo} confirmada via pagamento recorrente.")
+        else:
+            status = "LIBERADO" if pagamento > 0 else "LIBERADO_FREE"
+            st.session_state.db["operacoes"].append(dados_atuais)
+            salvar_db(st.session_state.db)
+            st.success(f"✅ SUCESSO: {status}. Identidade registrada.")
 
 # =========================================================
-# TAB 2: Teste Físico PIR
+# TESTE FÍSICO PIR (INTEGRADO)
 # =========================================================
-with tab2:
-    st.subheader("🦁 Teste Físico - PIR Views")
-    nicho = st.selectbox("Nicho:", ["Cães", "Gatos", "Futebol", "Dino", "Humor"])
-    titulo = st.text_input("Título do Vídeo")
-    
-    if st.button("🚀 Simular PIR"):
-        views = random.randint(150, 2500)
-        teste = {
-            "data": datetime.now().strftime("%d/%m/%Y"),
-            "nicho": nicho,
-            "titulo": titulo,
-            "views": views
-        }
-        st.session_state.db["testes_pir"].append(teste)
-        salvar_db(st.session_state.db)
-        st.metric("Views Simuladas", f"{views} PIR")
+st.subheader("🦁 Teste Físico - PIR Views")
+nicho = st.selectbox("Nicho do Vídeo:", ["Cães", "Gatos", "Futebol", "Dino", "Humor"])
+titulo = st.text_input("Título do Vídeo")
+
+if st.button("🚀 Simular PIR"):
+    views = random.randint(150, 2500)
+    teste = {
+        "data": datetime.now().strftime("%d/%m/%Y"),
+        "nicho": nicho,
+        "titulo": titulo,
+        "views": views
+    }
+    st.session_state.db["testes_pir"].append(teste)
+    salvar_db(st.session_state.db)
+    st.metric("Views Simuladas", f"{views} PIR")
 
 st.divider()
-st.caption("🛡️ ABRABA v2.2 | Firma Inversa Ativa | Proteção Contra Espaços e Burlas")
+st.caption("🛡️ ABRABA v2.2 | Firma Inversa Ativa | Cadastro + Liberação + PIR Integrado")
