@@ -49,7 +49,7 @@ def identificar_firma(dados_atuais, historico):
 # =========================================================
 # INTERFACE UNIFICADA
 # =========================================================
-st.set_page_config(page_title="ABRABA v2.2 | Firma + PIR", layout="wide")
+st.set_page_config(page_title="ABRABA v2.2 | Cadastro + PIR + Histórico", layout="wide")
 
 st.sidebar.title("📚 Central do Cliente")
 with st.sidebar.expander("📖 MANUAL: Firma Inversa", expanded=False):
@@ -69,10 +69,13 @@ with st.sidebar.expander("📖 MANUAL: Firma Inversa", expanded=False):
 if "db" not in st.session_state:
     st.session_state.db = carregar_db()
 
-st.title("⚙️ ABRABA v2.2 — Cadastro, Liberação e PIR em 1 Só")
+# =========================================================
+# CABEÇALHO
+# =========================================================
+st.title("⚙️ ABRABA v2.2 — Cadastro, Liberação, PIR e Histórico")
 
 # =========================================================
-# FORMULÁRIO ÚNICO
+# FORMULÁRIO ÚNICO: Cadastro + PIR
 # =========================================================
 st.subheader("👤 Cadastro + PIR Integrado")
 c1, c2, c3 = st.columns(3)
@@ -95,7 +98,7 @@ with c3:
     titulo = st.text_input("Título do Vídeo")
 
 # =========================================================
-# BOTÃO ÚNICO PARA TUDO
+# BOTÃO ÚNICO: Executa Firma + PIR
 # =========================================================
 if st.button("⚡ Executar Firma + PIR"):
     if not nome or not nascimento:
@@ -136,6 +139,15 @@ if st.button("⚡ Executar Firma + PIR"):
         st.session_state.db["testes_pir"].append(teste)
         salvar_db(st.session_state.db)
         st.metric("Views Simuladas", f"{views} PIR")
+
+# =========================================================
+# HISTÓRICO VISUALIZÁVEL
+# =========================================================
+st.subheader("📜 Histórico de Operações e PIR")
+st.write("Últimas 10 Operações Registradas:")
+st.dataframe(st.session_state.db["operacoes"][-10:])
+st.write("Últimos 10 Testes PIR:")
+st.dataframe(st.session_state.db["testes_pir"][-10:])
 
 st.divider()
 st.caption("🛡️ ABRABA v2.2 | Firma + PIR Integrado | Proteção Contra Espaços e Burlas")
