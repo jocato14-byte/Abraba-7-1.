@@ -4,6 +4,9 @@ import os
 from datetime import datetime
 import random
 
+# =========================================================
+# CONFIGURAÇÃO DB LOCAL
+# =========================================================
 DB_ABRABA = "db_abraba_integrado.json"
 
 def carregar_db():
@@ -16,9 +19,13 @@ def salvar_db(dados):
     with open(DB_ABRABA, "w", encoding="utf-8") as f:
         json.dump(dados, f, indent=2, ensure_ascii=False)
 
+# =========================================================
+# NÚCLEO: FORMA INVERSA & PROTOCOLO ABRABA v2.2
+# =========================================================
 def identificar_firma(dados_atuais, historico):
     nome_at = dados_atuais["nome"].strip().lower()
     nasc_at = dados_atuais["nascimento"].strip()
+
     for reg in historico:
         fortes = ["id_sistema", "cpf", "nif", "passaporte"]
         for f in fortes:
@@ -26,6 +33,7 @@ def identificar_firma(dados_atuais, historico):
             val_at = str(dados_atuais[f]).strip()
             if val_at and val_at == val_reg:
                 return True, f.upper()
+
         if nome_at == reg.get("nome", "").strip().lower() and nasc_at == reg.get("nascimento", "").strip():
             pontos = 0
             check = ["cep", "cidade", "estado", "pais", "nacionalidade", "naturalidade", "endereco"]
@@ -38,7 +46,11 @@ def identificar_firma(dados_atuais, historico):
                 return True, "CRUZAMENTO IDENTIDADE"
     return False, None
 
+# =========================================================
+# INTERFACE UNIFICADA
+# =========================================================
 st.set_page_config(page_title="ABRABA v2.2 | Firma + PIR", layout="wide")
+
 st.sidebar.title("📚 Central do Cliente")
 with st.sidebar.expander("📖 MANUAL: Firma Inversa", expanded=False):
     st.write("""
@@ -59,6 +71,10 @@ if "db" not in st.session_state:
 
 st.title("⚙️ ABRABA v2.2 — Cadastro, Liberação e PIR Integrado")
 
+# =========================================================
+# FORMULÁRIO ÚNICO
+# =========================================================
+st.subheader("👤 Cadastro + PIR Integrado")
 c1, c2, c3 = st.columns(3)
 with c1:
     nome = st.text_input("Nome e Sobrenome")
@@ -78,6 +94,9 @@ with c3:
     nicho = st.selectbox("Nicho do Vídeo:", ["Cães", "Gatos", "Futebol", "Dino", "Humor"])
     titulo = st.text_input("Título do Vídeo")
 
+# =========================================================
+# BOTÃO ÚNICO PARA TUDO
+# =========================================================
 if st.button("⚡ Executar Firma + PIR"):
     if not nome or not nascimento:
         st.warning("⚠️ Nome e Nascimento são essenciais para a Firma.")
@@ -92,6 +111,7 @@ if st.button("⚡ Executar Firma + PIR"):
 
         identificado, motivo = identificar_firma(dados_atuais, st.session_state.db["operacoes"])
 
+        # ----------------- Firma -----------------
         if identificado:
             if pagamento == 0:
                 st.error(f"🚫 BLOQUEIO: Firma {motivo} já agraciada com benefício gratuito.")
@@ -105,6 +125,7 @@ if st.button("⚡ Executar Firma + PIR"):
             salvar_db(st.session_state.db)
             st.success(f"✅ SUCESSO: {status}. Identidade registrada.")
 
+        # ----------------- PIR -----------------
         views = random.randint(150, 2500)
         teste = {
             "data": datetime.now().strftime("%d/%m/%Y"),
@@ -116,4 +137,15 @@ if st.button("⚡ Executar Firma + PIR"):
         salvar_db(st.session_state.db)
         st.metric("Views Simuladas", f"{views} PIR")
 
+# =========================================================
+# BOTÃO PARA VER BANCO DE DADOS
+# =========================================================
+st.subheader("📂 Banco de Dados Local")
+if st.button("🔍 Visualizar DB"):
+    st.write("📋 Operações Registradas:")
+    st.write(st.session_state.db["operacoes"])
+    st.write("🦁 Testes PIR Registrados:")
+    st.write(st.session_state.db["testes_pir"])
+
+st.divider()
 st.caption("🛡️ ABRABA v2.2 | Firma + PIR Integrado | Proteção Contra Espaços e Burlas")
