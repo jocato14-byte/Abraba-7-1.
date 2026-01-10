@@ -47,9 +47,9 @@ def identificar_firma(dados_atuais, historico):
     return False, None
 
 # =========================================================
-# INTERFACE UNIFICADA v2.2
+# INTERFACE UNIFICADA
 # =========================================================
-st.set_page_config(page_title="ABRABA v2.2 | Firma Inversa", layout="wide")
+st.set_page_config(page_title="ABRABA v2.2 | Firma + PIR", layout="wide")
 
 st.sidebar.title("📚 Central do Cliente")
 with st.sidebar.expander("📖 MANUAL: Firma Inversa", expanded=False):
@@ -69,12 +69,12 @@ with st.sidebar.expander("📖 MANUAL: Firma Inversa", expanded=False):
 if "db" not in st.session_state:
     st.session_state.db = carregar_db()
 
-st.title("⚙️ ABRABA v2.2 — Cadastro, Liberação e PIR Integrado")
+st.title("⚙️ ABRABA v2.2 — Cadastro, Liberação e PIR em 1 Só")
 
 # =========================================================
-# CADASTRO E LIBERAÇÃO
+# FORMULÁRIO ÚNICO
 # =========================================================
-st.subheader("👤 Cadastro e Liberação de Firma")
+st.subheader("👤 Cadastro + PIR Integrado")
 c1, c2, c3 = st.columns(3)
 with c1:
     nome = st.text_input("Nome e Sobrenome")
@@ -91,21 +91,27 @@ with c3:
     cidade = st.text_input("Cidade")
     estado = st.text_input("Estado")
     pais = st.text_input("País")
+    nicho = st.selectbox("Nicho do Vídeo:", ["Cães", "Gatos", "Futebol", "Dino", "Humor"])
+    titulo = st.text_input("Título do Vídeo")
 
-dados_atuais = {
-    "nome": nome, "nascimento": nascimento, "id_sistema": id_sistema,
-    "cpf": cpf, "nif": nif, "passaporte": passaporte, "cep": cep,
-    "cidade": cidade, "estado": estado, "pais": pais, "nacionalidade": nacionalidade,
-    "pagamento": pagamento, "naturalidade": "", "endereco": ""
-}
-
-if st.button("⚡ Executar Firma Inversa"):
+# =========================================================
+# BOTÃO ÚNICO PARA TUDO
+# =========================================================
+if st.button("⚡ Executar Firma + PIR"):
     if not nome or not nascimento:
         st.warning("⚠️ Nome e Nascimento são essenciais para a Firma.")
     else:
-        identificado, motivo = identificar_firma(dados_atuais, st.session_state.db["operacoes"])
-        dados_atuais["data"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+        dados_atuais = {
+            "nome": nome, "nascimento": nascimento, "id_sistema": id_sistema,
+            "cpf": cpf, "nif": nif, "passaporte": passaporte, "cep": cep,
+            "cidade": cidade, "estado": estado, "pais": pais, "nacionalidade": nacionalidade,
+            "pagamento": pagamento, "naturalidade": "", "endereco": "",
+            "data": datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+        }
 
+        identificado, motivo = identificar_firma(dados_atuais, st.session_state.db["operacoes"])
+
+        # ----------------- Firma -----------------
         if identificado:
             if pagamento == 0:
                 st.error(f"🚫 BLOQUEIO: Firma {motivo} já agraciada com benefício gratuito.")
@@ -119,24 +125,17 @@ if st.button("⚡ Executar Firma Inversa"):
             salvar_db(st.session_state.db)
             st.success(f"✅ SUCESSO: {status}. Identidade registrada.")
 
-# =========================================================
-# TESTE FÍSICO PIR (INTEGRADO)
-# =========================================================
-st.subheader("🦁 Teste Físico - PIR Views")
-nicho = st.selectbox("Nicho do Vídeo:", ["Cães", "Gatos", "Futebol", "Dino", "Humor"])
-titulo = st.text_input("Título do Vídeo")
-
-if st.button("🚀 Simular PIR"):
-    views = random.randint(150, 2500)
-    teste = {
-        "data": datetime.now().strftime("%d/%m/%Y"),
-        "nicho": nicho,
-        "titulo": titulo,
-        "views": views
-    }
-    st.session_state.db["testes_pir"].append(teste)
-    salvar_db(st.session_state.db)
-    st.metric("Views Simuladas", f"{views} PIR")
+        # ----------------- PIR -----------------
+        views = random.randint(150, 2500)
+        teste = {
+            "data": datetime.now().strftime("%d/%m/%Y"),
+            "nicho": nicho,
+            "titulo": titulo,
+            "views": views
+        }
+        st.session_state.db["testes_pir"].append(teste)
+        salvar_db(st.session_state.db)
+        st.metric("Views Simuladas", f"{views} PIR")
 
 st.divider()
-st.caption("🛡️ ABRABA v2.2 | Firma Inversa Ativa | Cadastro + Liberação + PIR Integrado")
+st.caption("🛡️ ABRABA v2.2 | Firma + PIR Integrado | Proteção Contra Espaços e Burlas")
